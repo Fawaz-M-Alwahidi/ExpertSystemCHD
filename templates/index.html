@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HealthWise | CHD inference lab</title>
+<link rel="stylesheet" href="/static/style.css">
+<header><nav><svg width="40" height="40" viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="#74efcf"/><path d="M5 21H13L17 10L22 30L26 18L29 21H35" fill="none" stroke="#102941" stroke-width="3"/></svg> HealthWise <small>Fuzzy logic lab</small></nav></header>
+<main>
+<h1>CHD model explorer</h1>
+<p>Compare two fuzzy inference methods for the same input profile. For education only. Scores are model outputs, not diagnoses or probabilities.</p>
+<div class="grid">
+<form method="post">
+<h2>Input profile</h2>
+<div class="cases">
+{% for sample in examples %}<button type="button" data-values="{{ sample|join(',') }}" aria-pressed="{{ 'true' if values==sample else 'false' }}">Case 0{{loop.index}}</button>{% endfor %}
+</div>
+{% for key,name,unit,lo,hi in fields %}
+<label for="{{key}}">{{name}} <small>{{unit}}</small></label>
+<div class="control"><input type="range" aria-label="{{name}} slider" min="{{lo}}" max="{{hi}}" value="{{values[loop.index0]}}">
+<input required type="number" id="{{key}}" name="{{key}}" min="{{lo}}" max="{{hi}}" value="{{values[loop.index0]}}"></div>
+{% endfor %}
+<label for="mode">Rule set</label>
+<select id="mode" name="mode"><option value="base">Base rules</option><option value="hedged" {{'selected' if hedged}}>Hedge-modified rules</option></select>
+<button class="run">Run inference &nbsp; →</button>
+</form>
+<section>
+<div class="heading"><h2>Model outputs</h2><small>{{'Hedged' if hedged else 'Base'}} · {{values|join(' / ')}}</small></div>
+<div class="scores">
+{% for key,title in [('cog','Mamdani · Centroid'),('sugeno','Sugeno · Weighted average')] %}
+<article>{{title}}<div><strong>{{'%.3f'|format(result[key]) if active else '—'}}</strong> / 4</div>{{ label(result[key]) }}</article>
+{% endfor %}
+</div>
+<div class="chart"><h2>Aggregated membership</h2>
+<p>Mamdani output across the CHD scale</p>
+<svg viewBox="0 0 800 170" preserveAspectRatio="none" role="img" aria-label="Aggregated membership from zero to one">
+<defs><linearGradient id="shade" x2="0" y2="1"><stop stop-color="#1ab89f" stop-opacity=".52"/><stop offset="1" stop-color="#1ab89f" stop-opacity=".05"/></linearGradient></defs>
+<path d="M0 10H800M0 85H800M0 160H800" stroke="#d9e3ed" stroke-dasharray="6 4"/>
+<polygon points="0,160 {{points}} 800,160" fill="url(#shade)"/>
+<polyline points="{{points}}" fill="none" stroke="#008c80" stroke-width="3"/>
+{% if active %}{% for k,c in [('cog','#008c80'),('sugeno','#7254ce')] %}
+<path d="M{{result[k]*200}} 5v155" stroke="{{c}}" stroke-width="3" stroke-dasharray="5 4"/>
+{% endfor %}{% endif %}
+</svg>
+<div class="axis">{% for i in range(5) %}<span>{{i}}</span>{% endfor %}</div>
+</div>
+</section></div>
+<section class="rules"><div class="heading"><h2>Active rules</h2><small>{{active|length}} of {{result.rules|length}} fired</small></div>
+{% for rule in active %}<div class="row"><b>R{{rule.rule_no}}</b><span>{{rule.rule_text}}</span><meter value="{{rule.firing_strength}}" aria-label="Firing strength"></meter>{{'%.3f'|format(rule.firing_strength)}}</div>
+{% else %}<p>No rule matched these inputs. Try a sample case.</p>{% endfor %}</section>
+</main>
+<script>
+const controls = [...document.querySelectorAll('.control')];
+const cases = [...document.querySelectorAll('[data-values]')];
+for (const group of controls) {
+  const [slider, number] = group.children;
+  group.oninput = e => {
+    if (e.target === slider) number.value = slider.value;
+    else if (number.validity.valid) slider.value = number.value;
+    cases.forEach(btn => btn.setAttribute('aria-pressed', false));
+  };
+}
+for (const button of cases) button.onclick = () => {
+  button.dataset.values.split(',').forEach((value,i) => {
+    for (const input of controls[i].children) input.value = value;
+  });
+  button.form.requestSubmit();
+};
+</script>
+</html>

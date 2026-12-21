@@ -1,99 +1,44 @@
-# 🫀 CHD Fuzzy Expert System
+# HealthWise · CHD Fuzzy Expert System
 
-A Python-based expert system for predicting Coronary Heart Disease (CHD) using fuzzy logic techniques.
+Explore how six fuzzy rules turn blood pressure, cholesterol and heart rate into two coronary heart disease (CHD) model scores. Compare Mamdani and Sugeno outputs, inspect the membership curve and trace each result to its active rules.
 
----
+**Educational use only.** The scores range from 0 to 4. They are neither probabilities nor medical diagnoses. Use simulated inputs.
 
-## 🚀 Overview
+![Case 03 with three active rules and both model scores](docs/base.png)
 
-This project implements a **Fuzzy Inference System (FIS)** to evaluate heart disease risk based on:
+## Run the dashboard
 
-- Blood Pressure (BP)
-- Cholesterol Level (Chol)
-- Heart Rate (HR)
+Use Python 3.11 or 3.12. From the repository root, run these commands in Windows PowerShell.
 
-The system uses both:
-- Mamdani inference (Centroid)
-- Sugeno inference
-
----
-
-## 🧠 Features
-
-- Fuzzification of medical inputs
-- Rule-based inference system
-- Mamdani + Sugeno outputs
-- Hedge-modified fuzzy logic (Indeed / Somewhat)
-- Sensitivity analysis
-- Visualization of:
-  - Membership functions
-  - Output aggregation
-  - 3D surface
-- CSV export of results
-
----
-
-## 🧪 Sample Outputs
-
-### 🔹 Membership Functions
-![Membership](Outputs/membership_bp.png)
-
-### 🔹 Aggregated Output
-![Output](Outputs/person_1_aggregated_base.png)
-
-### 🔹 Sensitivity Analysis
-![Sensitivity](Outputs/sensitivity_analysis.png)
-
----
-
-## 🧱 System Components
-
-- Membership Functions:
-  - Triangular (trimf)
-  - Trapezoidal (trapmf)
-- Rule Evaluation (min operator)
-- Aggregation (max operator)
-- Defuzzification:
-  - Centroid (COG)
-  - Sugeno weighted average
-
----
-
-## 🛠️ Technologies
-
-- Python 3
-- NumPy
-- Pandas
-- Matplotlib
-
----
-
-## ▶️ How to Run
-
-```bash
-HealthWise.py
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe dashboard.py
 ```
 
----
+On macOS or Linux, create the environment with `python3 -m venv .venv` and use `.venv/bin/python` for the two remaining commands.
 
-## 📊 Output
+Open [localhost on port 5050](http://127.0.0.1:5050). Select a sample case to run it immediately, or adjust the inputs and press **Run inference**. The results header shows the last submitted values in BP / cholesterol / HR order.
 
-The system generates:
-- CSV files (results, rules, fuzzification)
-- PNG plots (graphs)
-- Execution summary (text file)
+## Try a comparison
 
----
+Select **Case 02** with the base rules. Switch to **Hedge-modified rules** and run again with the same inputs. The hedge operators intensify Healthy (μ²) and soften Sick (√μ).
 
-## 📌 Notes
+| Case 02 · 120 / 195 / 65 | Base | Hedge-modified |
+| --- | ---: | ---: |
+| Mamdani centroid | 0.728343 | 0.668778 |
+| Sugeno weighted average | 0.750000 | 0.550000 |
 
-- Uses linguistic labels: Healthy / Middle / Sick
-- Includes hedge logic:
-  - Indeed Healthy (μ²)
-  - Somewhat Sick (√μ)
+![Case 02 using hedge-modified rules](docs/hedged.png)
 
----
+The shaded area shows aggregated Mamdani membership. The teal line marks its centroid and the purple line marks the Sugeno score. The table ranks active rules by firing strength. If no rule fires, the dashboard displays a dash for each score.
 
-## 👨‍💻 Author
+## Reproduce the analysis
+
+[dashboard.py](dashboard.py) calls the original [HealthWise.py](HealthWise.py) inference engine. The dashboard rounds scores to three decimals for display. See the [reference CSV](Outputs/all_patients_summary.csv) for six-decimal values.
+
+Run `python HealthWise.py` in the configured environment to generate CSV tables, membership plots, sensitivity analysis, surface plots and a text summary in `chd_project_outputs/`. The [original examples](Outputs/) remain available separately.
+
+## Author
 
 Fawaz Mohammed Alwahidi
