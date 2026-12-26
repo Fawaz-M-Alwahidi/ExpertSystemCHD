@@ -70,9 +70,14 @@ The system uses both:
 
 ## ▶️ How to Run
 
+From the repository root, install the required libraries and run the script:
+
 ```bash
-HealthWise.py
+python -m pip install "numpy>=2.0" pandas matplotlib
+python HealthWise.py
 ```
+
+NumPy 2.0 or later is required because the centroid calculation uses `numpy.trapezoid`.
 
 ---
 
