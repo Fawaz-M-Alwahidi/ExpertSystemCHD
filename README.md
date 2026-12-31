@@ -83,6 +83,8 @@ NumPy 2.0 or later is required because the centroid calculation uses `numpy.trap
 
 ## 📊 Output
 
+Running `HealthWise.py` creates `chd_project_outputs/` beside the script for new results. The repository's `Outputs/` directory contains sample outputs.
+
 The system generates:
 - CSV files (results, rules, fuzzification)
 - PNG plots (graphs)
